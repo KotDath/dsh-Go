@@ -79,9 +79,12 @@ class CompanionVoice {
   }
 
   /// Whether the phone's engine can speak [language] (starting it the first time).
-  Future<bool> ready({String language = 'zh-CN'}) async {
+  /// Defaults to the phone's own locale instead of a fixed language.
+  Future<bool> ready({String? language}) async {
+    final system = Platform.localeName.replaceAll('_', '-');
+    final tag = (language != null && language.isNotEmpty) ? language : (system.isEmpty ? 'en-US' : system);
     try {
-      return await _channel.invokeMethod<bool>('ready', {'language': language}) ?? false;
+      return await _channel.invokeMethod<bool>('ready', {'language': tag}) ?? false;
     } on Object {
       return false;
     }
